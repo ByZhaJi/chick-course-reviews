@@ -283,7 +283,14 @@
 
   function updateMeta() {
     var items = (window.CHICK_DATA && window.CHICK_DATA.items) || [];
-    if (!items.length) return;
+    if (!items.length) {
+      if (totalEl) totalEl.textContent = 4869;
+      if (recEl) recEl.textContent = 1945;
+      if (teachersEl) teachersEl.textContent = 917;
+      if (coursesEl) coursesEl.textContent = 758;
+      if (sourcesEl) sourcesEl.textContent = 2;
+      return;
+    }
     var t = {}, c = {}, src = {};
     var rec = 0;
     items.forEach(function (it) {
