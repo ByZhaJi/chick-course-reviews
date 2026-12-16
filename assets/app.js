@@ -18,14 +18,15 @@
       score: clean(a[7]),
       exam: clean(a[8]),
       campus: clean(a[9]),
-      date: clean(a[10])
+      date: clean(a[10]),
+      rec: (a[11] === 1 || a[11] === '1') ? 1 : 0
     };
     it.hay = [it.teacher, it.course, it.question, it.desc, it.check, it.score, it.exam, it.campus, it.source]
       .join(' ').toLowerCase();
     return it;
   });
 
-  var state = { q: '', source: 'all', minRating: 0, sort: 'default', shown: PAGE_SIZE };
+  var state = { q: '', source: 'all', recOnly: false, minRating: 0, sort: 'default', shown: PAGE_SIZE };
 
   var inputEl = document.getElementById('search');
   var listEl = document.getElementById('list');
@@ -34,6 +35,7 @@
   var sourceFilter = document.getElementById('source-filter');
   var ratingFilter = document.getElementById('rating-filter');
   var sortSelect = document.getElementById('sort-select');
+  var recToggle = document.getElementById('rec-toggle');
   var statsEls = {
     total: document.getElementById('stat-total'),
     teachers: document.getElementById('stat-teachers'),
@@ -103,6 +105,7 @@
     var minR = state.minRating;
     var filtered = items.filter(function (it) {
       if (src !== 'all' && it.source !== src) return false;
+      if (state.recOnly && !it.rec) return false;
       if (minR > 0 && (it.rating == null || it.rating < minR)) return false;
       for (var i = 0; i < tokens.length; i++) {
         if (it.hay.indexOf(tokens[i]) === -1) return false;
@@ -145,13 +148,17 @@
     }
     var descHTML = '<p class="' + descClass + '">' + esc(it.desc || '（暂无文字评价）') + '</p>';
 
-    return '<article class="review-card ' + cls + '">' +
+    var recBadge = it.rec ? '<span class="badge badge-rec">🐣 水课推荐</span>' : '';
+
+    return '<article class="review-card ' + cls + (it.rec ? ' is-rec' : '') + '">' +
       '<div class="card-head">' +
         '<div class="card-title-wrap">' +
           '<h3 class="teacher"><button type="button" class="linklike js-search" data-q="' + esc(it.teacher) + '">' + esc(teacher) + '</button></h3>' +
           '<p class="course"><button type="button" class="linklike js-search" data-q="' + esc(it.course) + '">' + esc(course) + '</button></p>' +
         '</div>' +
-        '<span class="' + badgeCls + '">' + esc(it.source) + '</span>' +
+        '<div class="badges">' + recBadge +
+          '<span class="' + badgeCls + '">' + esc(it.source) + '</span>' +
+        '</div>' +
       '</div>' +
       '<div class="meta">' + meta + '</div>' +
       questionHTML +
@@ -175,7 +182,7 @@
       listEl.innerHTML = visible.map(cardHTML).join('');
     }
 
-    var hasFilter = state.q.trim() !== '' || state.source !== 'all' || state.minRating > 0;
+    var hasFilter = state.q.trim() !== '' || state.source !== 'all' || state.recOnly || state.minRating > 0;
     countEl.textContent = hasFilter
       ? '筛选出 ' + filtered.length + ' 条 / 共 ' + items.length + ' 条'
       : '共 ' + items.length + ' 条';
@@ -215,6 +222,15 @@
     state.minRating = parseFloat(ratingFilter.value) || 0;
     render(true);
   });
+
+  if (recToggle) {
+    recToggle.addEventListener('click', function () {
+      state.recOnly = !state.recOnly;
+      recToggle.classList.toggle('active', state.recOnly);
+      recToggle.setAttribute('aria-pressed', String(state.recOnly));
+      render(true);
+    });
+  }
 
   sortSelect.addEventListener('change', function () {
     state.sort = sortSelect.value;

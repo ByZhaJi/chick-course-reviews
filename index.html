@@ -18,11 +18,21 @@
         <span class="brand-en" lang="en">Chick Course Reviews</span>
       </span>
     </a>
-    <span class="top-note">广州大学 · 选课评价合集</span>
+    <div class="top-right">
+      <span class="online-pill" id="online-pill" title="当前正在浏览本站的实时人数">
+        <span class="online-dot"></span>实时在线 <strong id="online-count">--</strong> 人
+      </span>
+      <span class="top-note">广州大学 · 选课评价合集</span>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
+  <div id="announcement" class="announcement" hidden>
+    <span class="ann-icon" aria-hidden="true">📢</span>
+    <span id="announcement-text"></span>
+    <button type="button" id="announcement-close" class="announcement-close" aria-label="关闭公告">×</button>
+  </div>
   <section class="hero">
     <div class="hero-title">
       <p class="hero-eyebrow">广州大学 · 选课避雷指南</p>
@@ -65,6 +75,7 @@
         <button type="button" data-source="广大选课通">选课通</button>
         <button type="button" data-source="腾讯文档">腾讯文档</button>
       </div>
+      <button type="button" id="rec-toggle" class="rec-toggle" aria-pressed="false" title="根据评分、点名频率、给分情况、考核方式和评价关键词综合筛选">🐣 只看水课推荐</button>
       <label class="filter-field">
         <span>评分</span>
         <select id="rating-filter" aria-label="按评分筛选">
@@ -112,5 +123,8 @@
 
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/mqtt-lite.js"></script>
+<script src="assets/presence.js"></script>
+<script src="assets/home-live.js"></script>
 </body>
 </html>
