@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小鸡选课评价｜广州大学</title>
+<meta name="description" content="小鸡选课站：广州大学选课评价合并查询，收录腾讯文档与广大选课通的小程序评价。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🐤%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="#" aria-label="小鸡选课站首页">
+      <span class="brand-mark" aria-hidden="true">🐤</span>
+      <span class="brand-copy">
+        <span class="brand-cn">小鸡选课站</span>
+        <span class="brand-en" lang="en">Chick Course Reviews</span>
+      </span>
+    </a>
+    <span class="top-note">广州大学 · 选课评价合集</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-title">
+      <p class="hero-eyebrow">广州大学 · 选课避雷指南</p>
+      <h1>小鸡选课评价</h1>
+      <p class="hero-en" lang="en">Course Reviews for GZHU</p>
+      <p class="hero-sub">腾讯文档 × 广大选课通 · 合并整理 <strong id="hero-total">4869</strong> 条评价</p>
+    </div>
+    <svg class="hero-art" viewBox="0 0 260 150" fill="none" aria-hidden="true" focusable="false">
+      <ellipse cx="132" cy="134" rx="66" ry="8" fill="#e8dfc7"/>
+      <path d="M132 46c-4-11 2-20 10-24-1 8 2 14 8 19" fill="#f3c54d" stroke="#dba42f" stroke-width="2.5" stroke-linejoin="round"/>
+      <ellipse cx="132" cy="82" rx="46" ry="42" fill="#f8d66d" stroke="#dba42f" stroke-width="2.5"/>
+      <ellipse cx="132" cy="94" rx="28" ry="23" fill="#fff0b8"/>
+      <ellipse cx="110" cy="72" rx="5" ry="5.5" fill="#33362c"/>
+      <ellipse cx="154" cy="72" rx="5" ry="5.5" fill="#33362c"/>
+      <circle cx="111.8" cy="70" r="1.7" fill="#fff"/>
+      <circle cx="155.8" cy="70" r="1.7" fill="#fff"/>
+      <circle cx="99" cy="88" r="6.5" fill="#f6a88f" opacity=".72"/>
+      <circle cx="165" cy="88" r="6.5" fill="#f6a88f" opacity=".72"/>
+      <path d="M126 80l6-1 6 1-6 8z" fill="#ef8c2d" stroke="#d3731c" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M88 86c-12-5-20 1-21 9 8 7 17 5 23-1" fill="#f7cf63" stroke="#dba42f" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M176 86c12-5 20 1 21 9-8 7-17 5-23-1" fill="#f7cf63" stroke="#dba42f" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M122 120v10M122 130l-7 4M122 130l7 4" stroke="#d3731c" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M142 120v10M142 130l-7 4M142 130l7 4" stroke="#d3731c" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M46 44l4 8 8 1-6 6 2 8-8-4-8 4 2-8-6-6 8-1z" fill="#e9c25e" opacity=".55"/>
+      <path d="M222 34l3 6 7 1-5 5 1 7-6-4-7 4 2-7-5-5 7-1z" fill="#e9c25e" opacity=".5"/>
+    </svg>
+  </section>
+
+  <section class="tool-panel" aria-label="筛选与搜索">
+    <div class="search-box">
+      <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+        <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <input id="search" type="search" placeholder="搜索老师 / 课程 / 评价关键词…" autocomplete="off" aria-label="搜索老师、课程或评价关键词">
+    </div>
+    <div class="filter-row">
+      <div class="segmented" id="source-filter" role="group" aria-label="按来源筛选">
+        <button type="button" data-source="all" class="active">全部</button>
+        <button type="button" data-source="广大选课通">选课通</button>
+        <button type="button" data-source="腾讯文档">腾讯文档</button>
+      </div>
+      <label class="filter-field">
+        <span>评分</span>
+        <select id="rating-filter" aria-label="按评分筛选">
+          <option value="0">不限</option>
+          <option value="4.5">4.5 星以上</option>
+          <option value="4">4 星以上</option>
+          <option value="3">3 星以上</option>
+        </select>
+      </label>
+      <label class="filter-field">
+        <span>排序</span>
+        <select id="sort-select" aria-label="排序方式">
+          <option value="default">默认排序</option>
+          <option value="rating">评分最高</option>
+          <option value="latest">最新发布</option>
+          <option value="teacher">按老师</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="数据概览">
+    <div class="stat"><strong id="stat-total">4869</strong><span>条评价</span></div>
+    <div class="stat"><strong id="stat-teachers">917</strong><span>位老师</span></div>
+    <div class="stat"><strong id="stat-courses">758</strong><span>门课程</span></div>
+    <div class="stat"><strong id="stat-sources">2</strong><span>个数据来源</span></div>
+  </section>
+
+  <div class="list-head">
+    <h2>评价列表</h2>
+    <span id="result-count" class="result-count" aria-live="polite"></span>
+  </div>
+
+  <div id="list" class="review-list" aria-live="polite"></div>
+
+  <div class="more-wrap">
+    <button id="more-btn" class="more-btn" type="button">🐣 再啄一口 · 加载更多</button>
+  </div>
+
+  <footer class="site-foot">
+    <span>© 2026 小鸡选课站 · 仅供选课参考</span>
+    <span>数据来源：腾讯文档《2026选课评价表》 / 广大选课通小程序</span>
+  </footer>
+</main>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
