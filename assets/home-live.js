@@ -2,6 +2,7 @@
   'use strict';
 
   var ANNOUNCE_URL = 'https://ntfy.sh/chick_gzhu_ann_7c3f9e1a5b2d4c6e';
+  var VISIT_URL = 'https://ntfy.sh/chick_gzhu_visits_7c3f9e1a5b2d4c6e';
 
   var countEl = document.getElementById('online-count');
   var pill = document.getElementById('online-pill');
@@ -9,6 +10,7 @@
   var annText = document.getElementById('announcement-text');
   var closeBtn = document.getElementById('announcement-close');
   var dismissed = '';
+  var visitSent = false;
 
   function applyAnnouncement(text) {
     text = String(text || '').trim();
@@ -21,6 +23,31 @@
     if (text === dismissed) return;
     if (annText) annText.textContent = text;
     annEl.hidden = false;
+  }
+
+  function postVisit(meta) {
+    if (visitSent || !window.fetch) return;
+    try {
+      if (sessionStorage.getItem('chick_visit_sent') === '1') return;
+    } catch (e) {}
+    visitSent = true;
+    var record = {
+      t: Date.now(),
+      ip: meta.ip || '',
+      loc: meta.loc || '',
+      isp: meta.isp || '',
+      device: meta.device || '',
+      ref: meta.ref || '',
+      screen: meta.screen || '',
+      lang: meta.lang || ''
+    };
+    fetch(VISIT_URL, { method: 'POST', body: JSON.stringify(record) })
+      .then(function (r) {
+        if (r.ok) {
+          try { sessionStorage.setItem('chick_visit_sent', '1'); } catch (e) {}
+        }
+      })
+      .catch(function () { visitSent = false; });
   }
 
   function fetchLatestAnnouncement() {
@@ -54,6 +81,10 @@
         if (pill) pill.classList.toggle('offline', status !== 'online');
       }
     });
+  }
+
+  if (window.ChickVisitor && typeof window.ChickVisitor.get === 'function') {
+    window.ChickVisitor.get().then(postVisit).catch(function () {});
   }
 
   fetchLatestAnnouncement();

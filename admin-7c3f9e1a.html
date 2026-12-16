@@ -70,11 +70,22 @@
         <h2>在线会话</h2>
         <div class="session-wrap">
           <table class="session-table">
-            <thead><tr><th>会话</th><th>首次出现</th><th>最近心跳</th></tr></thead>
-            <tbody id="sessions-body"><tr><td colspan="3" class="hint">连接中…</td></tr></tbody>
+            <thead><tr><th>会话</th><th>IP / 归属地</th><th>机型 / 系统 / 浏览器</th><th>首次出现</th><th>最近心跳</th></tr></thead>
+            <tbody id="sessions-body"><tr><td colspan="5" class="hint">连接中…</td></tr></tbody>
           </table>
         </div>
         <p class="hint" id="session-status">实时连接中…</p>
+      </div>
+
+      <div class="admin-card wide">
+        <h2>最近访客</h2>
+        <div class="session-wrap visits-wrap">
+          <table class="session-table">
+            <thead><tr><th>时间</th><th>IP / 归属地</th><th>机型 / 系统 / 浏览器</th><th>来源</th></tr></thead>
+            <tbody id="visits-body"><tr><td colspan="4" class="hint">加载中…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="hint" id="visits-status">读取最近 12 小时访问记录…</p>
       </div>
 
       <div class="admin-card wide">
@@ -94,6 +105,7 @@
 
 <script src="assets/data.js"></script>
 <script src="assets/mqtt-lite.js"></script>
+<script src="assets/visitor.js"></script>
 <script src="assets/presence.js"></script>
 <script src="assets/admin.js"></script>
 </body>

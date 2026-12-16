@@ -15,17 +15,29 @@
     return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   }
 
+  function sanitizeMeta(m) {
+    if (!m || typeof m !== 'object') return null;
+    return {
+      ip: String(m.ip || '').slice(0, 64),
+      loc: String(m.loc || '').slice(0, 120),
+      isp: String(m.isp || '').slice(0, 100),
+      device: String(m.device || '').slice(0, 180),
+      ref: String(m.ref || '').slice(0, 180)
+    };
+  }
+
   function create(options) {
     options = options || {};
     if (!window.ChickMQTT) return null;
 
     var myId = 'u-' + rid();
+    var myMeta = null;
     var sessions = new Map();
     var mqtt = new window.ChickMQTT({ clientId: 'chick-p-' + rid() });
 
     function snapshot() {
       return Array.from(sessions.entries()).map(function (e) {
-        return { id: e[0], first: e[1].first, last: e[1].last };
+        return { id: e[0], first: e[1].first, last: e[1].last, meta: e[1].meta || null };
       }).sort(function (a, b) { return a.first - b.first; });
     }
 
@@ -37,9 +49,14 @@
 
     function heartbeat() {
       var now = Date.now();
-      if (!sessions.has(myId)) sessions.set(myId, { first: now, last: now });
-      else sessions.get(myId).last = now;
-      mqtt.publish(PRESENCE_TOPIC, JSON.stringify({ id: myId, t: now }));
+      if (!sessions.has(myId)) sessions.set(myId, { first: now, last: now, meta: myMeta });
+      else {
+        sessions.get(myId).last = now;
+        if (myMeta) sessions.get(myId).meta = myMeta;
+      }
+      var msg = { id: myId, t: now };
+      if (myMeta) msg.meta = myMeta;
+      mqtt.publish(PRESENCE_TOPIC, JSON.stringify(msg));
       emit();
     }
 
@@ -66,8 +83,12 @@
           }
           var now = Date.now();
           var s = sessions.get(m.id);
-          if (!s) sessions.set(m.id, { first: now, last: now });
-          else s.last = now;
+          var meta = sanitizeMeta(m.meta);
+          if (!s) sessions.set(m.id, { first: now, last: now, meta: meta });
+          else {
+            s.last = now;
+            if (meta) s.meta = meta;
+          }
           emit();
         } catch (e) {}
       } else if (topic === ANNOUNCE_TOPIC) {
@@ -91,8 +112,15 @@
     mqtt.subscribe(PRESENCE_TOPIC);
     mqtt.subscribe(ANNOUNCE_TOPIC);
 
-    sessions.set(myId, { first: Date.now(), last: Date.now() });
+    sessions.set(myId, { first: Date.now(), last: Date.now(), meta: null });
     emit();
+
+    if (window.ChickVisitor && typeof window.ChickVisitor.get === 'function') {
+      window.ChickVisitor.get().then(function (meta) {
+        myMeta = sanitizeMeta(meta);
+        if (myMeta) heartbeat();
+      }).catch(function () {});
+    }
 
     var hbTimer = setInterval(heartbeat, HEARTBEAT_MS);
     var prTimer = setInterval(prune, 3000);

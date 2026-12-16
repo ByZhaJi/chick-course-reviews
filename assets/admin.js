@@ -2,9 +2,10 @@
   'use strict';
 
   // SHA-256 of the admin password (front-end gate for the static admin page)
-  var ADMIN_HASH = 'ad9b2507664de25b9ddfe1a1ebc573d5e54d6acf2c0d8e6097ac8d11a7ba8c86';
+  var ADMIN_HASH = '4997b07441a286bcef5accf39af1983dd464a294a4c6358c9fdb036a232387b5';
   var SESSION_KEY = 'chick_admin_ok';
   var ANNOUNCE_URL = 'https://ntfy.sh/chick_gzhu_ann_7c3f9e1a5b2d4c6e';
+  var VISIT_URL = 'https://ntfy.sh/chick_gzhu_visits_7c3f9e1a5b2d4c6e';
 
   var lockScreen = document.getElementById('lock-screen');
   var lockForm = document.getElementById('lock-form');
@@ -29,10 +30,13 @@
   var annStatus = document.getElementById('ann-status');
   var annCurrent = document.getElementById('ann-current');
   var adminPill = document.getElementById('admin-pill');
+  var visitsBody = document.getElementById('visits-body');
+  var visitsStatus = document.getElementById('visits-status');
 
   var started = false;
   var presence = null;
   var lastSessions = [];
+  var visitsList = [];
   var history = [];
   var lastCount = 0;
   var sampleTimer = null;
@@ -85,21 +89,94 @@
     return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
   }
 
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function metaCells(meta) {
+    meta = meta || {};
+    var ip = meta.ip ? escHtml(meta.ip) : '获取中…';
+    var loc = [meta.loc, meta.isp].filter(Boolean).join(' · ');
+    var device = meta.device ? escHtml(meta.device) : '获取中…';
+    return '<td><div class="ip-main">' + ip + '</div>' +
+      (loc ? '<div class="cell-sub">' + escHtml(loc) + '</div>' : '') + '</td>' +
+      '<td>' + device + '</td>';
+  }
+
   function renderSessions() {
     if (!sessionsBody) return;
     if (!lastSessions.length) {
-      sessionsBody.innerHTML = '<tr><td colspan="3" class="hint">暂无在线用户</td></tr>';
+      sessionsBody.innerHTML = '<tr><td colspan="5" class="hint">暂无在线用户</td></tr>';
       return;
     }
     var now = Date.now();
-    sessionsBody.innerHTML = lastSessions.slice(0, 50).map(function (s) {
+    sessionsBody.innerHTML = lastSessions.slice(0, 80).map(function (s) {
       var ago = Math.max(0, Math.round((now - s.last) / 1000));
       return '<tr>' +
-        '<td class="session-id">' + String(s.id).slice(0, 14).replace(/[<>&"]/g, '') + '</td>' +
+        '<td class="session-id" title="' + escHtml(s.id) + '">' + escHtml(String(s.id).slice(0, 10)) + '</td>' +
+        metaCells(s.meta) +
         '<td>' + formatTime(s.first) + '</td>' +
         '<td>' + ago + ' 秒前</td>' +
         '</tr>';
     }).join('');
+  }
+
+  function formatDateTime(ts) {
+    var d = new Date(ts);
+    function p(n) { return n < 10 ? '0' + n : '' + n; }
+    return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' +
+      p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+
+  function renderVisits() {
+    if (!visitsBody) return;
+    if (!visitsList.length) {
+      visitsBody.innerHTML = '<tr><td colspan="4" class="hint">暂无访客记录</td></tr>';
+      return;
+    }
+    visitsBody.innerHTML = visitsList.slice(0, 120).map(function (v) {
+      var meta = { ip: v.ip, loc: v.loc, isp: v.isp, device: v.device };
+      var ref = '';
+      if (v.ref) {
+        try { ref = new URL(v.ref).host; } catch (e) { ref = String(v.ref).slice(0, 40); }
+      }
+      return '<tr>' +
+        '<td class="session-id">' + escHtml(formatDateTime(v.t)) + '</td>' +
+        metaCells(meta) +
+        '<td>' + escHtml(ref || '直接访问') + '</td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  function fetchVisits() {
+    if (!window.fetch) return;
+    fetch(VISIT_URL + '/json?poll=1&since=12h', { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.text();
+      })
+      .then(function (txt) {
+        var list = [];
+        String(txt || '').split('\n').forEach(function (line) {
+          if (!line.trim()) return;
+          try {
+            var o = JSON.parse(line);
+            if (!o || o.event !== 'message' || typeof o.message !== 'string') return;
+            var v = JSON.parse(o.message);
+            if (!v || !v.t) return;
+            list.push(v);
+          } catch (e) {}
+        });
+        list.sort(function (a, b) { return b.t - a.t; });
+        visitsList = list;
+        renderVisits();
+        if (visitsStatus) visitsStatus.textContent = '最近 12 小时共 ' + visitsList.length + ' 次访问';
+      })
+      .catch(function () {
+        if (visitsStatus) visitsStatus.textContent = '读取访客记录失败，稍后自动重试';
+      });
   }
 
   function fetchCurrentAnnouncement() {
@@ -305,6 +382,8 @@
 
     fetchCurrentAnnouncement();
     setInterval(fetchCurrentAnnouncement, 15000);
+    fetchVisits();
+    setInterval(fetchVisits, 15000);
   }
 
   // auto unlock for current tab session

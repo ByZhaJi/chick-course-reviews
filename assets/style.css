@@ -274,7 +274,7 @@ h1, h2, h3 { font-family: var(--serif); }
 .admin-sub { margin-top: 6px; color: var(--muted); font-size: 13px; }
 .link-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .admin-stats { grid-template-columns: repeat(3, 1fr); }
-.admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+.admin-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 16px; }
 .admin-card {
   min-width: 0; padding: 18px 20px; background: var(--surface);
   border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
@@ -283,14 +283,17 @@ h1, h2, h3 { font-family: var(--serif); }
 .admin-card h2 { font-family: inherit; font-size: 15px; font-weight: 600; letter-spacing: .05em; margin-bottom: 12px; }
 .hint { color: #8e9183; font-size: 12px; line-height: 1.6; }
 #trend-canvas { display: block; width: 100%; height: 140px; }
-.session-wrap { max-height: 174px; overflow: auto; margin-bottom: 8px; }
+.session-wrap { max-height: 240px; overflow: auto; margin-bottom: 8px; }
+.visits-wrap { max-height: 320px; }
 .session-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 .session-table th {
   text-align: left; color: #8b8d7f; font-weight: 600; padding: 4px 6px;
   border-bottom: 1px solid #ece6d5; position: sticky; top: 0; background: var(--surface);
 }
-.session-table td { padding: 5px 6px; border-bottom: 1px solid #f2eee2; color: #55584b; }
+.session-table td { padding: 6px; border-bottom: 1px solid #f2eee2; color: #55584b; vertical-align: top; line-height: 1.5; }
 .session-table td.session-id { font-family: Consolas, Menlo, monospace; color: #6b6e5d; }
+.ip-main { font-family: Consolas, Menlo, monospace; font-size: 12.5px; color: #4e5244; }
+.cell-sub { color: #929486; font-size: 11px; margin-top: 2px; }
 #announce-text {
   width: 100%; padding: 11px 13px; border: 1px solid #e1dbc7; border-radius: 12px;
   background: var(--surface-soft); color: var(--ink); font: inherit; font-size: 14px; line-height: 1.65;
